@@ -47,10 +47,9 @@ const nextConfig: NextConfig = {
     return [
       { source: "/admin/api/:path*", destination: `${adminBackendOrigin}/api/:path*` },
       { source: "/api/:path*", destination: `${backendOrigin}/api/:path*` },
-      {
-        source: "/internal/:path*",
-        destination: `${backendOrigin}/internal/:path*`,
-      },
+      // Sin /internal/*: el webhook interno (trigger de Postgres -> POST
+      // /internal/property-match-check) le pega directo al backend (Vault app_url =
+      // dominio de Express). Exponerlo también a través del frontend solo agregaba superficie.
       { source: "/health", destination: `${backendOrigin}/health` },
     ];
   },

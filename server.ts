@@ -1,7 +1,7 @@
 /**
  * Servidor custom de Next.js — necesario solo para proxear el upgrade de WebSocket de
  * `/ws` hacia Express. `rewrites()` (next.config.ts, KAN-150) resuelve el proxy same-origin
- * para HTTP (`/api`, `/internal`, `/health`), pero Next.js no proxea upgrades de WebSocket a
+ * para HTTP (`/api`, `/health`), pero Next.js no proxea upgrades de WebSocket a
  * través de `rewrites()` — limitación conocida del framework, no un bug de config.
  *
  * Por qué hace falta que sea same-origin (y no conectar el WS directo a BACKEND_ORIGIN desde

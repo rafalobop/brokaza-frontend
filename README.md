@@ -117,7 +117,7 @@ reintentar.
 ```
 brokaza-frontend/
 ├── server.ts               # entrypoint custom de dev/prod (proxy de WebSocket, ver arriba)
-├── next.config.ts           # rewrites same-origin hacia el backend (/api, /internal, /health)
+├── next.config.ts           # rewrites same-origin hacia el backend (/api, /health) + headers de seguridad
 ├── src/
 │   ├── app/
 │   │   ├── (dashboard)/     # rutas del dashboard de tenant (route group, sin prefijo en la URL)

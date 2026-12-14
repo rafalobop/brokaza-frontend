@@ -20,7 +20,9 @@ export const INVALID_LINK_MESSAGE =
   "El link de acceso no es válido. Ingresá tu email para solicitar uno nuevo.";
 
 export async function consumeAuthCallbackHash(
-  exchangeToken: (accessToken: string) => Promise<unknown>,
+  // El refresh_token (también en el hash) permite que el backend renueve la sesión sola cuando
+  // vence el access_token, en vez de pedir un magic link nuevo. `null` si Supabase no lo mandó.
+  exchangeToken: (accessToken: string, refreshToken: string | null) => Promise<unknown>,
   logTag = "[AUTH]",
 ): Promise<{ exchanged: boolean; error: string | null }> {
   if (typeof window === "undefined") return { exchanged: false, error: null };
@@ -52,7 +54,7 @@ export async function consumeAuthCallbackHash(
   window.history.replaceState(null, "", window.location.pathname);
   console.log(`${logTag} Magic link callback detectado, intercambiando token...`);
   try {
-    await exchangeToken(accessToken);
+    await exchangeToken(accessToken, params.get("refresh_token"));
     console.log(`${logTag} Token intercambiado correctamente, sesión iniciada.`);
     return { exchanged: true, error: null };
   } catch (error) {

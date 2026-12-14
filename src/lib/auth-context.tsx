@@ -22,10 +22,13 @@ interface SessionResponse {
   tenant?: TenantSession;
 }
 
-function exchangeTenantToken(accessToken: string): Promise<unknown> {
+function exchangeTenantToken(accessToken: string, refreshToken: string | null): Promise<unknown> {
   return apiClient("/api/auth/exchange-token", {
     method: "POST",
-    body: JSON.stringify({ access_token: accessToken }),
+    body: JSON.stringify({
+      access_token: accessToken,
+      ...(refreshToken ? { refresh_token: refreshToken } : {}),
+    }),
   });
 }
 

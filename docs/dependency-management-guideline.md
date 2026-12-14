@@ -33,20 +33,21 @@ del ticket (mantener la superficie de dependencias chica y deliberada) sin pedir
 
 Contadas para el límite (8 de 8 — límite subido de 7 a 8, ver `scripts/check-dependency-limit.mjs`):
 
-| Paquete          | Versión  | Para qué                                                                                                                                                                                                    |
-| ---------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@sentry/nextjs` | ^10.73.0 | Observabilidad de errores en producción, mismo pipeline de alertas que el backend (KAN-83/126 en `matchouse`).                                                                                              |
-| `leaflet`        | ^1.9.4   | Motor de mapas — usado por la vista de matches/zonas (mismo mapa que el legacy, `matches-ui-design.md`).                                                                                                    |
-| `lucide-react`   | ^1.33.0  | Set de iconos SVG, reemplazo del sprite de iconos del legacy.                                                                                                                                               |
-| `react-leaflet`  | ^5.0.0   | Bindings de React sobre `leaflet` — va siempre junto a `leaflet` (par indisociable, no son dos decisiones independientes).                                                                                  |
-| `cross-env`      | ^10.1.0  | Setea `NODE_ENV=production` de forma cross-platform en el script `start` (`server.ts` corre igual en CI/Windows/Linux).                                                                                     |
-| `ts-node`        | ^10.9.2  | El `start` de producción ejecuta `server.ts` (custom server, necesario para el proxy de WebSocket) directo con ts-node, sin paso de compilación previo — por eso es dependencia de runtime, no solo de dev. |
-| `typescript`     | ^5       | Peer requerido por `ts-node` para compilar `server.ts` al vuelo en producción (mismo motivo que la fila anterior).                                                                                          |
-| `nextstepjs`     | ^2.3.0   | Motor del tour de onboarding guiado para agentes nuevos (resaltar pasos, avanzar/retroceder, persistencia de progreso) — no hay API nativa del browser que cubra eso.                                       |
+| Paquete          | Versión  | Para qué                                                                                                                                                                                              |
+| ---------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@sentry/nextjs` | ^10.73.0 | Observabilidad de errores en producción, mismo pipeline de alertas que el backend (KAN-83/126 en `matchouse`).                                                                                        |
+| `leaflet`        | ^1.9.4   | Motor de mapas — usado por la vista de matches/zonas (mismo mapa que el legacy, `matches-ui-design.md`).                                                                                              |
+| `lucide-react`   | ^1.33.0  | Set de iconos SVG, reemplazo del sprite de iconos del legacy.                                                                                                                                         |
+| `react-leaflet`  | ^5.0.0   | Bindings de React sobre `leaflet` — va siempre junto a `leaflet` (par indisociable, no son dos decisiones independientes).                                                                            |
+| `cross-env`      | ^10.1.0  | Setea `NODE_ENV=production` de forma cross-platform en el script `start` (`server.ts` corre igual en CI/Windows/Linux).                                                                               |
+| `typescript`     | ^5       | `pnpm build` compila `server.ts` (custom server, proxy de WebSocket) con `tsc -p tsconfig.server.json` a `dist-server/`, y `next build` lo usa para el type-check. Hace falta en el entorno de build. |
+| `nextstepjs`     | ^2.3.0   | Motor del tour de onboarding guiado para agentes nuevos (resaltar pasos, avanzar/retroceder, persistencia de progreso) — no hay API nativa del browser que cubra eso.                                 |
 
 No contadas (framework core): `next`, `react`, `react-dom`.
 
-**Margen actual: 0 dependencias antes de tocar el límite otra vez.** Mismo patrón que la corrección
+**Margen actual: 1 dependencia antes de tocar el límite otra vez** (`ts-node` pasó a
+`devDependencies` cuando `start` dejó de usarlo: ahora corre `node dist-server/server.js`, compilado
+en `pnpm build`; ts-node queda solo para `pnpm dev`). Mismo patrón que la corrección
 anterior de `cross-env`/`ts-node`/`typescript`: `nextstepjs` se agregó junto con el flujo de
 onboarding sin subir `MAX_LIBRARIES` en el mismo commit, lo que rompió el pipeline de CI hasta esta
 corrección.

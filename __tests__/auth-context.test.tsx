@@ -168,7 +168,34 @@ describe("AuthProvider — callback de magic-link (KAN-166)", () => {
     await waitFor(() => expect(result.current.status).toBe("authenticated"));
     expect(window.location.hash).toBe("");
     expect(fetchMock.mock.calls[0][0]).toBe("/api/auth/exchange-token");
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ access_token: "fake-token" });
     expect(fetchMock.mock.calls[1][0]).toBe("/api/auth/session");
+  });
+
+  it("hash con refresh_token lo manda al backend junto al access_token (sesión que se renueva sola)", async () => {
+    window.location.hash = "#access_token=fake-token&refresh_token=fake-refresh&token_type=bearer";
+
+    const fetchMock = jest.fn();
+    global.fetch = fetchMock;
+    fetchMock.mockResolvedValueOnce(mockResponse({ ok: true, status: 200, body: "null" }));
+    fetchMock.mockResolvedValueOnce(
+      mockResponse({
+        ok: true,
+        status: 200,
+        body: JSON.stringify({ authenticated: true, tenant: { id: "t1", email: "a@b.com" } }),
+      }),
+    );
+
+    const { result } = renderHook(() => useAuth(), { wrapper });
+
+    await waitFor(() => expect(result.current.status).toBe("authenticated"));
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/auth/exchange-token");
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+      access_token: "fake-token",
+      refresh_token: "fake-refresh",
+    });
+    // El refresh_token no queda en la URL.
+    expect(window.location.hash).toBe("");
   });
 
   it("hash con error=otp_expired limpia el hash y expone el mensaje de vencido", async () => {

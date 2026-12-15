@@ -1,0 +1,19 @@
+{
+  // Compila solo el custom server (`server.ts`, proxy de WS a Express) a JS plano para producción,
+  // en vez de ejecutarlo con ts-node (transpilación en cada arranque, más memoria, y ts-node como
+  // dependencia de runtime). CommonJS porque package.json no declara "type": "module" — mismo
+  // criterio que el bloque "ts-node" de tsconfig.json, que sigue usándose solo para `pnpm dev`.
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "outDir": "dist-server",
+    "rootDir": ".",
+    "noEmit": false,
+    "incremental": false
+  },
+  "files": ["server.ts"]
+}

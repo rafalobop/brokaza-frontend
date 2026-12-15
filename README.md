@@ -117,7 +117,7 @@ reintentar.
 ```
 brokaza-frontend/
 ├── server.ts               # entrypoint custom de dev/prod (proxy de WebSocket, ver arriba)
-├── next.config.ts           # rewrites same-origin hacia el backend (/api, /internal, /health)
+├── next.config.ts           # rewrites same-origin hacia el backend (/api, /health) + headers de seguridad
 ├── src/
 │   ├── app/
 │   │   ├── (dashboard)/     # rutas del dashboard de tenant (route group, sin prefijo en la URL)
@@ -174,3 +174,5 @@ visitante es redirigido a `brokaza.com`; el equipo sigue entrando con
 `https://app.brokaza.com/?preview_key=<SITE_LOCK_BYPASS_TOKEN>`. No requiere tocar código para
 liberar la app — solo poner `SITE_LOCKED=false` (o quitar la variable) en el entorno de producción.
 Ver `.env.example`.
+
+<!-- test: push de prueba para validar Railway "Wait for CI" -->

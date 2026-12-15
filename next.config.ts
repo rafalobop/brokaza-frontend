@@ -19,15 +19,37 @@ const backendOrigin = process.env.BACKEND_ORIGIN ?? "http://localhost:3000";
 // docs/admin-auth-design.md (Opción C) para el resto del análisis.
 const adminBackendOrigin = process.env.ADMIN_BACKEND_ORIGIN ?? backendOrigin;
 
+// Headers de seguridad para todo lo que sirve Next.js (el backend ya manda los suyos vía Helmet
+// para las respuestas de /api/*, pero el HTML de la app lo sirve este origen, no Express).
+// - frame-ancestors 'none' + X-Frame-Options DENY: la app no se embebe en ningún iframe, así que
+//   bloquea clickjacking (un sitio ajeno que cargue app.brokaza.com invisible encima de sus botones).
+// - La CSP es deliberadamente mínima (sin script-src/style-src): una CSP completa con Next.js
+//   necesita nonces por request en el proxy y revisar Leaflet/OSM, Sentry y el script de tema de
+//   layout.tsx — queda como paso aparte. Estas directivas no afectan la carga de recursos.
+// - HSTS: los navegadores lo ignoran sobre http://localhost, así que no rompe el dev local.
+const securityHeaders = [
+  {
+    key: "Content-Security-Policy",
+    value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'",
+  },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
+  { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
+];
+
 const nextConfig: NextConfig = {
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders }];
+  },
   async rewrites() {
     return [
       { source: "/admin/api/:path*", destination: `${adminBackendOrigin}/api/:path*` },
       { source: "/api/:path*", destination: `${backendOrigin}/api/:path*` },
-      {
-        source: "/internal/:path*",
-        destination: `${backendOrigin}/internal/:path*`,
-      },
+      // Sin /internal/*: el webhook interno (trigger de Postgres -> POST
+      // /internal/property-match-check) le pega directo al backend (Vault app_url =
+      // dominio de Express). Exponerlo también a través del frontend solo agregaba superficie.
       { source: "/health", destination: `${backendOrigin}/health` },
     ];
   },

@@ -10,7 +10,7 @@ describe("next.config rewrites (KAN-150)", () => {
     process.env.BACKEND_ORIGIN = originalBackendOrigin;
   });
 
-  it("proxies /api/*, /internal/* and /health to BACKEND_ORIGIN", async () => {
+  it("proxies /api/* and /health to BACKEND_ORIGIN", async () => {
     process.env.BACKEND_ORIGIN = "http://localhost:3000";
 
     if (typeof nextConfig.rewrites !== "function") {
@@ -27,15 +27,20 @@ describe("next.config rewrites (KAN-150)", () => {
           destination: "http://localhost:3000/api/:path*",
         }),
         expect.objectContaining({
-          source: "/internal/:path*",
-          destination: "http://localhost:3000/internal/:path*",
-        }),
-        expect.objectContaining({
           source: "/health",
           destination: "http://localhost:3000/health",
         }),
       ]),
     );
+  });
+
+  it("does NOT proxy /internal/* (webhook interno solo backend-a-backend)", async () => {
+    if (typeof nextConfig.rewrites !== "function") {
+      throw new Error("next.config.ts debe exportar una función rewrites()");
+    }
+    const rewrites = await nextConfig.rewrites();
+    const list = Array.isArray(rewrites) ? rewrites : (rewrites.afterFiles ?? []);
+    expect(list.some((r) => r.source.startsWith("/internal"))).toBe(false);
   });
 
   it("proxies /admin/api/* to ADMIN_BACKEND_ORIGIN (KAN-239), independent of /api/*", async () => {

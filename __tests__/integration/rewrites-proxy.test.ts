@@ -4,8 +4,9 @@
  * Integration test para KAN-150: levanta un `next dev` real (server HTTP de
  * verdad, no llamadas internas a next.config.rewrites) contra un backend
  * Express mockeado, y verifica que el proxy same-origin funciona de punta a
- * punta: /api, /internal y /health llegan al backend (incluida la cookie que
- * setea), y una ruta desconocida sigue devolviendo el 404 propio de Next.js
+ * punta: /api y /health llegan al backend (incluida la cookie que setea),
+ * /internal/* NO se proxea (el webhook interno pega directo al backend), y una
+ * ruta desconocida sigue devolviendo el 404 propio de Next.js
  * (no el 404 del backend) — o sea, el rewrite no está "atrapando todo".
  */
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
@@ -219,13 +220,10 @@ describe("proxy same-origin de Next.js hacia Express (KAN-150)", () => {
     expect(setCookie).toContain("brokaza_session=mock-token");
   });
 
-  it("proxea /internal/* hacia Express", async () => {
+  it("NO proxea /internal/* hacia Express (el webhook interno va directo al backend)", async () => {
     const res = await httpGet(`http://127.0.0.1:${nextPort}/internal/echo`);
-    expect(res.status).toBe(200);
-    expect(JSON.parse(res.body)).toEqual({
-      internal: true,
-      from: "express-mock",
-    });
+    expect(res.status).toBe(404);
+    expect(res.body).not.toContain("express-mock");
   });
 
   it("una ruta desconocida devuelve el 404 propio de Next.js, no el del backend", async () => {
